@@ -1,111 +1,26 @@
-
 import { Link } from "@tanstack/react-router";
-
-export type ServiceCardData = {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  slug: string;
-  href: string;
-  published: boolean;
-  priority: number;
-};
-
-export const serviceCatalog: ServiceCardData[] = [
-  {
-    id: 1,
-    title: "IHM Services",
-    description:
-      "Preparation, review and maintenance of Inventory of Hazardous Materials in compliance with international regulations.",
-    image:
-      "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1200&q=80",
-    slug: "ihm-services",
-    href: "/services/ihm-services",
-    published: true,
-    priority: 1,
-  },
-  {
-    id: 2,
-    title: "Asbestos Management",
-    description:
-      "Comprehensive asbestos surveys, risk assessment and management solutions for safe and compliant vessel operations.",
-    image:
-      "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80",
-    slug: "asbestos-management",
-    href: "/services/asbestos-management",
-    published: true,
-    priority: 2,
-  },
-  {
-    id: 3,
-    title: "Ship Surveys & Inspection",
-    description:
-      "Independent surveys and inspections to ensure regulatory compliance, operational safety and asset integrity.",
-    image:
-      "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80",
-    slug: "ship-surveys-inspection",
-    href: "/services/ship-surveys-inspection",
-    published: true,
-    priority: 3,
-  },
-  {
-    id: 4,
-    title: "Green Ship Recycling",
-    description:
-      "Environmentally responsible ship recycling solutions aligned with international standards and sustainable practices.",
-    image:
-      "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=80",
-    slug: "green-ship-recycling",
-    href: "/services/green-ship-recycling",
-    published: true,
-    priority: 4,
-  },
-  {
-    id: 5,
-    title: "Technical Management",
-    description:
-      "End-to-end technical management to enhance vessel performance, ensure compliance and optimise operational efficiency.",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
-    slug: "technical-management",
-    href: "/services/technical-management",
-    published: true,
-    priority: 5,
-  },
-  {
-    id: 6,
-    title: "Training & Awareness",
-    description:
-      "Specialised training programs to build knowledge, ensure compliance and promote a culture of safety across the maritime industry.",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80",
-    slug: "training-awareness",
-    href: "/services/training-awareness",
-    published: true,
-    priority: 6,
-  },
-];
+import { ArrowRight } from "lucide-react";
+import { useServices } from "@/features/public/services";
 
 const brandSerif = {
   fontFamily: '"DM Serif Display", serif',
 };
 
 export function ServicesSection() {
-  const visibleServices = serviceCatalog
-    .filter((service) => service.published)
-    .sort((a, b) => a.priority - b.priority);
+  const { data: services = [] } = useServices();
+  const recentServices = services
+    .filter((service) => service.status === "published" && Boolean(service.show_on_home))
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id)
+    .slice(0, 6);
 
   return (
     <section
       id="services"
       className="bg-[#ffffff] px-6 pt-20 pb-24 text-[#102544] sm:px-8 lg:px-[6.35vw] lg:pt-24 lg:pb-28"
     >
-      <div className="mx-auto max-w-[1440px]">
-
+      <div className="mx-auto max-w-[1200px]">
         {/* Section heading and description */}
         <div className="mb-9 flex flex-col items-center gap-7 text-center md:mb-10">
-
           {/* Centered section heading */}
           <div className="flex flex-col items-center">
             <div className="mb-5 flex items-center justify-center gap-3">
@@ -133,42 +48,37 @@ export function ServicesSection() {
           {/* Description and CTA grouped beneath the heading */}
           <div className="flex flex-col items-center gap-5 border-t border-[#d9dde3] pt-5">
             <p className="max-w-[520px] text-[0.98rem] leading-[1.65] text-[#64748b]">
-              From regulatory compliance to sustainable recycling, we provide
-              end-to-end maritime services that support safer operations,
-              greater efficiency and a more sustainable future.
+              From regulatory compliance to sustainable recycling, we provide end-to-end maritime
+              services that support safer operations, greater efficiency and a more sustainable
+              future.
             </p>
 
-            <Link
-              to="/services"
-              className="inline-flex items-center border-b border-[#203957] pb-1 text-[0.9rem] font-medium text-[#203957] transition-colors hover:text-[#0f2745]"
-            >
+            <Link to="/services" className="home-text-cta">
               View All Services
-              <span className="ml-2 text-lg">→</span>
+              <ArrowRight aria-hidden="true" className="home-text-cta-arrow h-4 w-4" />
             </Link>
           </div>
         </div>
 
         {/* Service cards */}
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {visibleServices.map((service) => (
-            <article
-              key={service.id}
-              className="group overflow-hidden rounded-xl border border-[#dfe5eb]  bg-[#ffffff] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(16,37,68,0.08)]"
-            >
-              {/* Image */}
-              <div className="overflow-hidden border-b border-[#dfe5eb] bg-slate-200">
+        <div className="grid gap-x-4 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+          {recentServices.map((service) => (
+            <article key={service.id} className="home-service-card group">
+              {/* The photo overlaps the copy panel to give the card its layered profile. */}
+              <div className="home-service-card-image relative z-[1] aspect-[2.8] overflow-hidden bg-slate-200">
                 <img
-                  src={service.image}
+                  src={service.image_url}
                   alt={service.title}
                   loading="lazy"
-                  className="h-[200px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-[220px]"
+                  decoding="async"
+                  className="home-hover-image h-full w-full object-cover transition-transform duration-500"
                 />
               </div>
 
               {/* Card content */}
-              <div className="flex min-h-[224px] flex-col p-5 md:p-6">
+              <div className="home-service-card-content relative flex min-h-[190px] flex-col">
                 <h3
-                  className="mb-3 text-[clamp(1.45rem,1.8vw,2rem)] leading-[1.12] tracking-[-0.035em] text-[#102544]"
+                  className="mb-2 pr-2 text-[clamp(1.15rem,1.35vw,1.4rem)] leading-[1.12] tracking-[-0.025em] text-[#102544]"
                   style={{
                     ...brandSerif,
                     fontWeight: 400,
@@ -177,24 +87,28 @@ export function ServicesSection() {
                   {service.title}
                 </h3>
 
-                <p className="flex-1 text-[1rem] leading-[1.55] text-[#64748b]">
-                  {service.description}
+                <p className="max-w-[36ch] text-[0.84rem] leading-[1.55] text-[#64748b]">
+                  {service.short_description}
                 </p>
 
-                <div className="mt-5 pt-2">
+                <div className="mt-auto flex min-h-10 w-full items-center border-t border-[#e4e9ef] pt-3">
                   <Link
-                    to={service.href as any}
-                    className="inline-flex items-center border-b border-[#203957] pb-1 text-[0.94rem] font-medium text-[#203957] transition-colors hover:text-[#0f2745]"
+                    to="/services/$slug"
+                    params={{ slug: service.slug }}
+                    aria-label={`Explore ${service.title}`}
+                    className="home-service-card-link inline-flex min-h-7 items-center gap-2 text-[0.78rem] font-semibold tracking-[0.01em] text-[#174b8c] transition-colors hover:text-[#102544] focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174b8c]"
                   >
-                    Learn More
-                    <span className="ml-2 text-lg">→</span>
+                    <span>Explore service</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="home-service-card-arrow h-3.5 w-3.5"
+                    />
                   </Link>
                 </div>
               </div>
             </article>
           ))}
         </div>
-
       </div>
     </section>
   );

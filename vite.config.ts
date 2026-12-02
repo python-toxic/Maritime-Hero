@@ -5,7 +5,7 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [routerPlugin(), react()],
-  base: '/Insights/',
+  base: process.env.VITE_BASE_PATH || '/Insights/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

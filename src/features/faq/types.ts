@@ -6,6 +6,8 @@ export interface FAQ {
   answer: string;
   category: FAQCategory;
   status: "draft" | "published";
+  order?: number;
+  author_id?: number;
   updatedAt: string; // ISO String
 }
 

@@ -44,7 +44,7 @@ export function LoginPage() {
         throw new Error("Login succeeded but no user data was returned.");
       }
 
-      login(result.user, result.token || "session");
+      login(result.user);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Login failed";
       setError(message);

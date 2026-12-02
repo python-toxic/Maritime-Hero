@@ -60,7 +60,7 @@ export function useAdminArticles() {
   return useQuery<AdminArticle[], Error>({
     queryKey: ["admin", "articles"],
     queryFn: async () => {
-      const res = await fetchApi<any[]>("/articles/?page=1&limit=200");
+      const res = await fetchApi<any[]>("/articles/?page=1&limit=200&status=all");
       if (res.success && Array.isArray(res.data)) {
         return res.data.map(mapArticleResponse);
       }

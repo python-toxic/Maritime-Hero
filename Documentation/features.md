@@ -1,164 +1,32 @@
-# System Context & Architecture Map
+# Current Feature Map
 
-This file exists to help a new intern understand how the project is structured, where the business logic lives, and where to make changes safely.
+This is a quick map of implemented features and their source files. It describes the repository as inspected on 13 November 2026. It is not a complete API or database specification; use the PHP endpoints and SQL migrations as the implementation source of truth.
 
-It is a working guide for the current project, not a legal specification document. When there is a mismatch, the SQL files and API implementations are the real source of truth.
+## Public website
 
-## 1. High-level project shape
+- **Shared layout and navigation:** `src/shared/layout/SiteHeader.tsx`, `SiteFooter.tsx`; route composition and public/admin layout decisions are in `src/routes/__root.tsx`.
+- **Homepage:** `src/routes/index.tsx` composes sections from `src/features/home/`.
+- **Services:** `src/features/public/services.ts` fetches `/api/services/index.php`; homepage cards, `/services`, `/services/:slug`, and navbar links consume that query. Mock services are used when the public API errors; a successful empty response stays empty. Admin list/create/edit routes are `/admin/services`, `/admin/services/new`, and `/admin/services/:id/edit`.
+- **Training:** `src/features/public/courses.ts` reads the Courses API and includes public fallback data for API errors. The homepage carousel uses published courses selected for homepage display and ordered by `sort_order`. `/training` lists published courses and `/training/:slug` shows a course detail page. The navbar reads the same public course query.
+- **Insights/newsletters:** public routes are under `src/routes/insights.*`; admin article routes are under `src/routes/admin.articles.*`; PHP endpoints live under `api/articles/`. The article workflow supports review and scheduling; inspect its PHP endpoints and cron for exact state transitions.
+- **FAQs:** public FAQ views are in `src/routes/faq.tsx`; admin views are under `src/routes/admin.faq.*`; PHP endpoints are under `api/faqs/`.
+- **Contact:** `src/routes/contact.tsx` submits to `api/contact.php`.
+- **Other public routes:** About, credentials, certificate verification, careers, and related informational pages are in `src/routes/`.
 
-The app is a full CMS-style content platform built with:
+## Admin and shared services
 
-- Frontend: React 19 + TypeScript + Vite
-- Styling: Tailwind CSS and shadcn/ui components
-- Routing: TanStack Router
-- Data fetching: TanStack React Query
-- Backend: PHP endpoints in the api folder
-- Data storage: MySQL/MariaDB
+- **Authentication:** PHP sessions are the source of truth. Frontend session hydration and login UI are under `src/features/auth/`; server checks are in `api/auth/` and shared session helpers in `api/config/`.
+- **Permissions:** the UI permission map is `src/lib/permissions.ts`; server endpoints must enforce access independently through `api/config/auth.php`.
+- **API client:** `src/lib/api.ts` centralizes the base URL, JSON requests, cookie credentials, and shared article/FAQ/user/image/PDF API wrappers. Some features, including Services, call the same request helper directly for their feature-specific endpoint.
+- **Database changes:** migration files are in `api/migrations/`. The exported SQL dump at the repository root is a snapshot, not a substitute for applying migrations in order or checking the live database.
+- **Uploads:** assets are served from `/uploads`; inspect each feature's PHP upload endpoint for its auth, type, size, naming, and persistence behavior.
 
-The app is split into two major layers:
+## Implementation status and important caveats
 
-1. Frontend app in [src](src)
-2. Server-side API and database logic in [api](api)
+- Services use a direct draft/published model; they do not use the article review or scheduled publishing workflow. The CMS supports homepage visibility and display order, which feed the homepage section.
+- A successful empty public Services result currently falls back to sample data in `src/features/public/services.ts`, despite an older log entry saying empty results are authoritative. Treat the code as current behavior.
+- Courses have their own `courses` table, migration, PHP API and upload endpoint, admin list/form, public catalogue, and detail route. Admins and managers can save drafts or publish directly; Courses have no editorial review or scheduling flow. Production deployment and migration state require separate confirmation.
 
-## 2. Folder map
+## How to verify before changing a feature
 
-```text
-/
-├── api/
-│   ├── articles/
-│   ├── auth/
-│   ├── categories/
-│   ├── config/
-│   ├── cron/
-│   ├── faqs/
-│   ├── images/
-│   ├── migrations/
-│   ├── pdfs/
-│   └── users/
-├── public/
-├── src/
-│   ├── components/
-│   ├── features/
-│   │   ├── admin/
-│   │   ├── auth/
-│   │   ├── faq/
-│   │   └── insights/
-│   ├── hooks/
-│   ├── lib/
-│   ├── routes/
-│   ├── services/
-│   └── shared/
-│       ├── components/
-│       └── layout/
-├── package.json
-├── tailwind.config.ts
-├── tsconfig.json
-├── vite.config.ts
-├── DB_schema.md
-├── features.md
-└── api/database.sql
-```
-
-## 3. Frontend architecture
-
-### Routing and pages
-Most user-facing pages live in [src/routes](src/routes). This is the route layer for the app.
-
-Key route groups include:
-- public article listing and detail pages
-- FAQ pages
-- admin dashboard routes
-- article creation and editing flows
-
-The root layout in [src/routes/__root.tsx](src/routes/__root.tsx) wraps the app in the React Query provider and decides whether the public header/footer should render.
-
-### Feature modules
-Feature work is organized under [src/features](src/features):
-
-- auth: login, reset password, session-related UI
-- admin: CMS and admin dashboard tools
-- insights: public article listing and article display
-- faq: public FAQ experience
-
-### Shared UI and app utilities
-- [src/shared/layout](src/shared/layout): site header/footer/layout wrappers
-- [src/lib/api.ts](src/lib/api.ts): central API client used by the frontend
-- [src/lib/permissions.ts](src/lib/permissions.ts): role permission logic
-- [src/services](src/services): mock or demo data access patterns
-
-## 4. Backend architecture
-
-The backend is a PHP API under [api](api). The app is not a full Node/Express backend; it is a server-side PHP layer that handles database access and session validation.
-
-Important backend folders:
-- [api/auth](api/auth): login/logout/session/password reset logic
-- [api/articles](api/articles): article CRUD, schedule, publish, unschedule
-- [api/faqs](api/faqs): FAQ CRUD endpoints
-- [api/categories](api/categories): category management
-- [api/users](api/users): user management endpoints
-- [api/config](api/config): DB, session, and datetime helpers
-- [api/cron](api/cron): scheduled publishing job logic
-- [api/migrations](api/migrations): schema changes applied over time
-
-## 5. Auth and session model
-
-Authentication is server-driven:
-
-- The PHP backend handles login and creates the session
-- The frontend uses cookie-based requests and server-side checks
-- The session validation endpoint is [api/auth/session.php](api/auth/session.php)
-
-The important idea is that the frontend should not be trusted as the source of user auth; the PHP layer decides whether a user is allowed to proceed.
-
-## 6. Content and workflow model
-
-The project is a CMS for content operations:
-
-- Articles are published, scheduled, reviewed, and approved
-- FAQs are categorized and published similarly
-- Categories are shared across content types
-- Review history tracks major editorial decisions
-
-Important workflow files:
-- [api/articles/schedule.php](api/articles/schedule.php)
-- [api/articles/publish.php](api/articles/publish.php)
-- [api/articles/unschedule.php](api/articles/unschedule.php)
-- [api/cron/publish_scheduled.php](api/cron/publish_scheduled.php)
-- [api/config/datetime.php](api/config/datetime.php)
-
-## 7. API client pattern
-
-The frontend communicates through [src/lib/api.ts](src/lib/api.ts).
-
-This file centralizes all API calls and exposes endpoint groups such as:
-- articlesApi
-- usersApi
-- faqsApi
-- categoriesApi
-- imagesApi
-- pdfsApi
-
-This is the main place to update when a frontend feature needs to call a PHP endpoint.
-
-## 8. Where to make changes
-
-If you are a new intern, this is the quickest mental map:
-
-- UI page or route: [src/routes](src/routes)
-- Feature component logic: [src/features](src/features)
-- Shared request logic: [src/lib/api.ts](src/lib/api.ts)
-- Backend endpoint: [api](api)
-- Schema changes: [api/database.sql](api/database.sql) and [api/migrations](api/migrations)
-- Auth/session logic: [api/auth](api/auth)
-- Scheduled publish logic: [api/cron](api/cron)
-
-## 9. Important notes for handover
-
-- This project is not built around a single giant backend service; it is a PHP + MySQL CMS with a React frontend.
-- The SQL schema in [api/database.sql](api/database.sql) is the stable baseline, while migration files reflect newer updates.
-- Schedule/publish/status logic matters and is part of the real business flow.
-- Old docs or notes can drift; in a live project, the source code and SQL files are the final authority.
-
-## 10. One-line summary
-
-This project is a content management system for newsletters and FAQs, with a React frontend, PHP API layer, and MySQL schema that supports auth, editorial review, article scheduling, and public content pages.
+Trace one user-visible flow across its route/component, query/API call, PHP endpoint, auth helper, and migration. Check current code and deployment configuration before relying on older notes. Do not infer a production table or endpoint exists just because it appears in a local migration or a previous plan.

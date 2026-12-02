@@ -1,6 +1,7 @@
 
 import { Link } from "@tanstack/react-router";
-import vesselImage from "../../../assets/BG-Vessel.png";
+import { ArrowRight } from "lucide-react";
+import vesselImage from "../../../assets/BG-Vessel.webp";
 
 const brandSerif = {
   fontFamily: '"DM Serif Display", serif',
@@ -11,6 +12,10 @@ export function HeroSection() {
     <section className="relative isolate w-full overflow-hidden bg-[#f8f8f6] text-[#102544]">
       <img
         src={vesselImage}
+        width={1875}
+        height={839}
+        fetchPriority="high"
+        decoding="async"
         alt=""
         aria-hidden="true"
         draggable={false}
@@ -48,7 +53,7 @@ export function HeroSection() {
           <div className="mt-[1.8vw] flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               to="/services"
-              className="inline-flex items-center justify-center rounded-md bg-[#0d203d] px-5 py-3 text-[clamp(0.75rem,0.8vw,0.9rem)] font-medium text-white transition-colors hover:bg-[#193656]"
+              className="home-animated-cta inline-flex items-center justify-center rounded-md bg-[#0d203d] px-5 py-3 text-[clamp(0.75rem,0.8vw,0.9rem)] font-medium text-white transition-colors hover:bg-[#193656]"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               Explore Our Services
@@ -57,10 +62,12 @@ export function HeroSection() {
 
             <Link
               to="/about"
-              className="inline-flex items-center border-b border-[#8392a7] pb-1 text-[clamp(0.75rem,0.8vw,0.9rem)] font-medium text-[#172d4c] hover:border-[#102544]"
+
+         className="home-text-cta home-text-cta--medium text-[clamp(0.75rem,0.8vw,0.9rem)]"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               Learn About SOS India
+              <ArrowRight aria-hidden="true" className="home-text-cta-arrow h-4 w-4" />
             </Link>
           </div>
         </div>

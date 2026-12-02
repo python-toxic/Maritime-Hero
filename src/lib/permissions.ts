@@ -11,7 +11,9 @@ export type Permission =
   | "canScheduleContent"
   | "canCreateContent"
   | "canEditOwnContent"
-  | "canViewDashboard";
+  | "canViewDashboard"
+  | "canManageServices"
+  | "canManageCourses";
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   admin: [
@@ -26,6 +28,8 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "canCreateContent",
     "canEditOwnContent",
     "canViewDashboard",
+    "canManageServices",
+    "canManageCourses",
   ],
   manager: [
     "canManageNewsletters",
@@ -33,13 +37,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "canPublishContent",
     "canReviewContent",
     "canScheduleContent",
+    "canManageServices",
+    "canManageCourses",
   ],
-  employee: [
-    "canManageNewsletters",
-    "canManageFaqs",
-    "canCreateContent",
-    "canEditOwnContent",
-  ],
+  employee: ["canManageNewsletters", "canManageFaqs", "canCreateContent", "canEditOwnContent"],
 };
 
 /**

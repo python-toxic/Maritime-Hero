@@ -20,19 +20,26 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as InsightsIndexRouteImport } from './routes/insights.index'
+import { Route as TrainingSlugRouteImport } from './routes/training.$slug'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as InsightsSlugRouteImport } from './routes/insights.$slug'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminScheduledRouteImport } from './routes/admin.scheduled'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminServicesIndexRouteImport } from './routes/admin.services.index'
 import { Route as AdminReviewsIndexRouteImport } from './routes/admin.reviews.index'
 import { Route as AdminFaqIndexRouteImport } from './routes/admin.faq.index'
+import { Route as AdminCoursesIndexRouteImport } from './routes/admin.courses.index'
 import { Route as AdminContentIndexRouteImport } from './routes/admin.content.index'
+import { Route as AdminServicesNewRouteImport } from './routes/admin.services.new'
 import { Route as AdminReviewsIdRouteImport } from './routes/admin.reviews.$id'
 import { Route as AdminFaqNewRouteImport } from './routes/admin.faq.new'
+import { Route as AdminCoursesNewRouteImport } from './routes/admin.courses.new'
 import { Route as AdminArticlesNewRouteImport } from './routes/admin.articles.new'
+import { Route as AdminServicesIdEditRouteImport } from './routes/admin.services.$id.edit'
 import { Route as AdminFaqIdEditRouteImport } from './routes/admin.faq.$id.edit'
+import { Route as AdminCoursesIdEditRouteImport } from './routes/admin.courses.$id.edit'
 import { Route as AdminArticlesIdEditRouteImport } from './routes/admin.articles.$id.edit'
 
 const TrainingRoute = TrainingRouteImport.update({
@@ -90,6 +97,11 @@ const InsightsIndexRoute = InsightsIndexRouteImport.update({
   path: '/insights/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrainingSlugRoute = TrainingSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => TrainingRoute,
+} as any)
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
   id: '/services/$slug',
   path: '/services/$slug',
@@ -120,6 +132,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminServicesIndexRoute = AdminServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminReviewsIndexRoute = AdminReviewsIndexRouteImport.update({
   id: '/reviews/',
   path: '/reviews/',
@@ -130,9 +147,19 @@ const AdminFaqIndexRoute = AdminFaqIndexRouteImport.update({
   path: '/faq/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCoursesIndexRoute = AdminCoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContentIndexRoute = AdminContentIndexRouteImport.update({
   id: '/content/',
   path: '/content/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminServicesNewRoute = AdminServicesNewRouteImport.update({
+  id: '/services/new',
+  path: '/services/new',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminReviewsIdRoute = AdminReviewsIdRouteImport.update({
@@ -145,14 +172,29 @@ const AdminFaqNewRoute = AdminFaqNewRouteImport.update({
   path: '/faq/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCoursesNewRoute = AdminCoursesNewRouteImport.update({
+  id: '/courses/new',
+  path: '/courses/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminArticlesNewRoute = AdminArticlesNewRouteImport.update({
   id: '/articles/new',
   path: '/articles/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminServicesIdEditRoute = AdminServicesIdEditRouteImport.update({
+  id: '/services/$id/edit',
+  path: '/services/$id/edit',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminFaqIdEditRoute = AdminFaqIdEditRouteImport.update({
   id: '/faq/$id/edit',
   path: '/faq/$id/edit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCoursesIdEditRoute = AdminCoursesIdEditRouteImport.update({
+  id: '/courses/$id/edit',
+  path: '/courses/$id/edit',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminArticlesIdEditRoute = AdminArticlesIdEditRouteImport.update({
@@ -170,23 +212,30 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/credentials': typeof CredentialsRoute
   '/faq': typeof FaqRoute
-  '/training': typeof TrainingRoute
+  '/training': typeof TrainingRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/scheduled': typeof AdminScheduledRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/insights/$slug': typeof InsightsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/insights/': typeof InsightsIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/admin/articles/new': typeof AdminArticlesNewRoute
+  '/admin/courses/new': typeof AdminCoursesNewRoute
   '/admin/faq/new': typeof AdminFaqNewRoute
   '/admin/reviews/$id': typeof AdminReviewsIdRoute
+  '/admin/services/new': typeof AdminServicesNewRoute
   '/admin/content/': typeof AdminContentIndexRoute
+  '/admin/courses/': typeof AdminCoursesIndexRoute
   '/admin/faq/': typeof AdminFaqIndexRoute
   '/admin/reviews/': typeof AdminReviewsIndexRoute
+  '/admin/services/': typeof AdminServicesIndexRoute
   '/admin/articles/$id/edit': typeof AdminArticlesIdEditRoute
+  '/admin/courses/$id/edit': typeof AdminCoursesIdEditRoute
   '/admin/faq/$id/edit': typeof AdminFaqIdEditRoute
+  '/admin/services/$id/edit': typeof AdminServicesIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -197,23 +246,30 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/credentials': typeof CredentialsRoute
   '/faq': typeof FaqRoute
-  '/training': typeof TrainingRoute
+  '/training': typeof TrainingRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/scheduled': typeof AdminScheduledRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/insights/$slug': typeof InsightsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/insights': typeof InsightsIndexRoute
   '/services': typeof ServicesIndexRoute
   '/admin/articles/new': typeof AdminArticlesNewRoute
+  '/admin/courses/new': typeof AdminCoursesNewRoute
   '/admin/faq/new': typeof AdminFaqNewRoute
   '/admin/reviews/$id': typeof AdminReviewsIdRoute
+  '/admin/services/new': typeof AdminServicesNewRoute
   '/admin/content': typeof AdminContentIndexRoute
+  '/admin/courses': typeof AdminCoursesIndexRoute
   '/admin/faq': typeof AdminFaqIndexRoute
   '/admin/reviews': typeof AdminReviewsIndexRoute
+  '/admin/services': typeof AdminServicesIndexRoute
   '/admin/articles/$id/edit': typeof AdminArticlesIdEditRoute
+  '/admin/courses/$id/edit': typeof AdminCoursesIdEditRoute
   '/admin/faq/$id/edit': typeof AdminFaqIdEditRoute
+  '/admin/services/$id/edit': typeof AdminServicesIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -225,23 +281,30 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/credentials': typeof CredentialsRoute
   '/faq': typeof FaqRoute
-  '/training': typeof TrainingRoute
+  '/training': typeof TrainingRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/scheduled': typeof AdminScheduledRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/insights/$slug': typeof InsightsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/training/$slug': typeof TrainingSlugRoute
   '/insights/': typeof InsightsIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/admin/articles/new': typeof AdminArticlesNewRoute
+  '/admin/courses/new': typeof AdminCoursesNewRoute
   '/admin/faq/new': typeof AdminFaqNewRoute
   '/admin/reviews/$id': typeof AdminReviewsIdRoute
+  '/admin/services/new': typeof AdminServicesNewRoute
   '/admin/content/': typeof AdminContentIndexRoute
+  '/admin/courses/': typeof AdminCoursesIndexRoute
   '/admin/faq/': typeof AdminFaqIndexRoute
   '/admin/reviews/': typeof AdminReviewsIndexRoute
+  '/admin/services/': typeof AdminServicesIndexRoute
   '/admin/articles/$id/edit': typeof AdminArticlesIdEditRoute
+  '/admin/courses/$id/edit': typeof AdminCoursesIdEditRoute
   '/admin/faq/$id/edit': typeof AdminFaqIdEditRoute
+  '/admin/services/$id/edit': typeof AdminServicesIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -261,16 +324,23 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/insights/$slug'
     | '/services/$slug'
+    | '/training/$slug'
     | '/insights/'
     | '/services/'
     | '/admin/articles/new'
+    | '/admin/courses/new'
     | '/admin/faq/new'
     | '/admin/reviews/$id'
+    | '/admin/services/new'
     | '/admin/content/'
+    | '/admin/courses/'
     | '/admin/faq/'
     | '/admin/reviews/'
+    | '/admin/services/'
     | '/admin/articles/$id/edit'
+    | '/admin/courses/$id/edit'
     | '/admin/faq/$id/edit'
+    | '/admin/services/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -288,16 +358,23 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/insights/$slug'
     | '/services/$slug'
+    | '/training/$slug'
     | '/insights'
     | '/services'
     | '/admin/articles/new'
+    | '/admin/courses/new'
     | '/admin/faq/new'
     | '/admin/reviews/$id'
+    | '/admin/services/new'
     | '/admin/content'
+    | '/admin/courses'
     | '/admin/faq'
     | '/admin/reviews'
+    | '/admin/services'
     | '/admin/articles/$id/edit'
+    | '/admin/courses/$id/edit'
     | '/admin/faq/$id/edit'
+    | '/admin/services/$id/edit'
   id:
     | '__root__'
     | '/'
@@ -315,16 +392,23 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/insights/$slug'
     | '/services/$slug'
+    | '/training/$slug'
     | '/insights/'
     | '/services/'
     | '/admin/articles/new'
+    | '/admin/courses/new'
     | '/admin/faq/new'
     | '/admin/reviews/$id'
+    | '/admin/services/new'
     | '/admin/content/'
+    | '/admin/courses/'
     | '/admin/faq/'
     | '/admin/reviews/'
+    | '/admin/services/'
     | '/admin/articles/$id/edit'
+    | '/admin/courses/$id/edit'
     | '/admin/faq/$id/edit'
+    | '/admin/services/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -336,7 +420,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CredentialsRoute: typeof CredentialsRoute
   FaqRoute: typeof FaqRoute
-  TrainingRoute: typeof TrainingRoute
+  TrainingRoute: typeof TrainingRouteWithChildren
   InsightsSlugRoute: typeof InsightsSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   InsightsIndexRoute: typeof InsightsIndexRoute
@@ -422,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InsightsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/training/$slug': {
+      id: '/training/$slug'
+      path: '/$slug'
+      fullPath: '/training/$slug'
+      preLoaderRoute: typeof TrainingSlugRouteImport
+      parentRoute: typeof TrainingRoute
+    }
     '/services/$slug': {
       id: '/services/$slug'
       path: '/services/$slug'
@@ -464,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/services/': {
+      id: '/admin/services/'
+      path: '/services'
+      fullPath: '/admin/services/'
+      preLoaderRoute: typeof AdminServicesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/reviews/': {
       id: '/admin/reviews/'
       path: '/reviews'
@@ -478,11 +576,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFaqIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/courses/': {
+      id: '/admin/courses/'
+      path: '/courses'
+      fullPath: '/admin/courses/'
+      preLoaderRoute: typeof AdminCoursesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/content/': {
       id: '/admin/content/'
       path: '/content'
       fullPath: '/admin/content/'
       preLoaderRoute: typeof AdminContentIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/services/new': {
+      id: '/admin/services/new'
+      path: '/services/new'
+      fullPath: '/admin/services/new'
+      preLoaderRoute: typeof AdminServicesNewRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/reviews/$id': {
@@ -499,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFaqNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/courses/new': {
+      id: '/admin/courses/new'
+      path: '/courses/new'
+      fullPath: '/admin/courses/new'
+      preLoaderRoute: typeof AdminCoursesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/articles/new': {
       id: '/admin/articles/new'
       path: '/articles/new'
@@ -506,11 +625,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminArticlesNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/services/$id/edit': {
+      id: '/admin/services/$id/edit'
+      path: '/services/$id/edit'
+      fullPath: '/admin/services/$id/edit'
+      preLoaderRoute: typeof AdminServicesIdEditRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/faq/$id/edit': {
       id: '/admin/faq/$id/edit'
       path: '/faq/$id/edit'
       fullPath: '/admin/faq/$id/edit'
       preLoaderRoute: typeof AdminFaqIdEditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/courses/$id/edit': {
+      id: '/admin/courses/$id/edit'
+      path: '/courses/$id/edit'
+      fullPath: '/admin/courses/$id/edit'
+      preLoaderRoute: typeof AdminCoursesIdEditRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/articles/$id/edit': {
@@ -529,13 +662,19 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminArticlesNewRoute: typeof AdminArticlesNewRoute
+  AdminCoursesNewRoute: typeof AdminCoursesNewRoute
   AdminFaqNewRoute: typeof AdminFaqNewRoute
   AdminReviewsIdRoute: typeof AdminReviewsIdRoute
+  AdminServicesNewRoute: typeof AdminServicesNewRoute
   AdminContentIndexRoute: typeof AdminContentIndexRoute
+  AdminCoursesIndexRoute: typeof AdminCoursesIndexRoute
   AdminFaqIndexRoute: typeof AdminFaqIndexRoute
   AdminReviewsIndexRoute: typeof AdminReviewsIndexRoute
+  AdminServicesIndexRoute: typeof AdminServicesIndexRoute
   AdminArticlesIdEditRoute: typeof AdminArticlesIdEditRoute
+  AdminCoursesIdEditRoute: typeof AdminCoursesIdEditRoute
   AdminFaqIdEditRoute: typeof AdminFaqIdEditRoute
+  AdminServicesIdEditRoute: typeof AdminServicesIdEditRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -544,16 +683,34 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminArticlesNewRoute: AdminArticlesNewRoute,
+  AdminCoursesNewRoute: AdminCoursesNewRoute,
   AdminFaqNewRoute: AdminFaqNewRoute,
   AdminReviewsIdRoute: AdminReviewsIdRoute,
+  AdminServicesNewRoute: AdminServicesNewRoute,
   AdminContentIndexRoute: AdminContentIndexRoute,
+  AdminCoursesIndexRoute: AdminCoursesIndexRoute,
   AdminFaqIndexRoute: AdminFaqIndexRoute,
   AdminReviewsIndexRoute: AdminReviewsIndexRoute,
+  AdminServicesIndexRoute: AdminServicesIndexRoute,
   AdminArticlesIdEditRoute: AdminArticlesIdEditRoute,
+  AdminCoursesIdEditRoute: AdminCoursesIdEditRoute,
   AdminFaqIdEditRoute: AdminFaqIdEditRoute,
+  AdminServicesIdEditRoute: AdminServicesIdEditRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface TrainingRouteChildren {
+  TrainingSlugRoute: typeof TrainingSlugRoute
+}
+
+const TrainingRouteChildren: TrainingRouteChildren = {
+  TrainingSlugRoute: TrainingSlugRoute,
+}
+
+const TrainingRouteWithChildren = TrainingRoute._addFileChildren(
+  TrainingRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -564,7 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CredentialsRoute: CredentialsRoute,
   FaqRoute: FaqRoute,
-  TrainingRoute: TrainingRoute,
+  TrainingRoute: TrainingRouteWithChildren,
   InsightsSlugRoute: InsightsSlugRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   InsightsIndexRoute: InsightsIndexRoute,

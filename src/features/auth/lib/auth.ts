@@ -9,6 +9,41 @@ import type { AuthUser, LoginCredentials } from "../types";
 // We use a relative path '/api/auth' as fallback so it works instantly when deployed to public_html/api
 const API_BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/auth` : "/api/auth";
 
+/** Reads the authenticated user from the PHP session cookie. */
+export async function getCurrentSession(): Promise<AuthUser | null> {
+  try {
+    const response = await fetch(`${API_BASE}/session.php`, {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+
+    const data = await response.json();
+    const role = String(data.user?.role ?? "").toLowerCase();
+    if (!data.authenticated || !data.user || !["admin", "manager", "employee"].includes(role)) {
+      return null;
+    }
+
+    return {
+      id: String(data.user.id),
+      email: String(data.user.email),
+      role: role as AuthUser["role"],
+      name: String(data.user.email).split("@")[0],
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Invalidates the server-side PHP session. */
+export async function destroySession(): Promise<void> {
+  await fetch(`${API_BASE}/logout.php`, {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+  });
+}
+
 /**
  * Validates login credentials against the PHP backend
  */

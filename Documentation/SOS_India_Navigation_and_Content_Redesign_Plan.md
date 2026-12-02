@@ -1,5 +1,7 @@
 # SOS India Website Redesign: Navigation and Content Plan
 
+> **Document status:** This is a dated navigation/content recommendation, not a description of the current site. The public navbar and public routes have since changed; consult [features.md](features.md) for implemented behavior. The Courses & Training CMS remains proposed and is tracked separately in [Courses_Training_CMS_Plan.md](Courses_Training_CMS_Plan.md). Treat the content and credential statements below as editorial input requiring verification, not as current approved copy.
+
 **Prepared:** 30 October 2026  
 **Status:** Planning recommendation based on the provided content inventory, DNV menu references, and current project code. This is not approved marketing copy or a certification verification.
 
@@ -129,7 +131,7 @@ Service-specific content: IHM should distinguish initial, shipbuilding, maintena
 
 - Training landing page explains audience, delivery methods, available topics, and how to request group training.
 - Course detail pages should show audience, learning outcomes, format, duration, prerequisites, location/online availability, assessment, certificate details, and enquiry action where those data are confirmed and available in CMS.
-- Make course availability and certificate validity editable/confirmable through the planned Courses content model rather than hard-coded menu copy.
+- Make course availability and certificate validity editable or confirmable through the Courses CMS rather than hard-coded menu copy.
 
 ### About, credentials, verification, Insights, and FAQs
 
@@ -182,7 +184,7 @@ Recommended responsibilities:
 - The same header's desktop CTA uses `#contact`; confirm a stable contact route/section and ensure it works from Insights, FAQ, and any future service page.
 - The homepage currently renders Hero, Services, About, and Training. The PDF's contact, credentials, locations, FAQ, and quote elements need explicit destinations or sections in the final page plan.
 - [ServicesSection.tsx](../src/features/home/ServicesSection.tsx) has six service cards, but its “View All Services” currently points to `/insights`. Correct this in the implementation plan and validate every service href against actual routes before release.
-- The generated route tree currently needs to be checked against planned service/course/about/contact destinations before building links. The content inventory alone does not establish that those routes already exist.
+- Service and course routes exist in the current generated route tree. Verify route output after future route changes; the content inventory alone does not establish deployment availability.
 - Preserve the existing Insights, FAQ, authentication, CMS, approval, and scheduled publishing behavior. Public navigation changes should not require CMS/API/schema changes unless implementation uncovers an actual content-model gap.
 
 ## 9. Phased delivery plan
@@ -224,7 +226,7 @@ Recommended responsibilities:
 
 ## 11. Assumptions and decisions for client review
 
-- “Training” deserves its own top-level route because Courses is a planned CMS content type and has a distinct learner journey; “Training and Awareness” remains visible as a capability in Services.
+- “Training” has its own route and Courses CMS because course seekers have a distinct learner journey; “Training and Awareness” remains visible as a capability in Services.
 - FAQs are grouped under Insights & resources, while retaining a direct route and contextual links.
 - Certificate verification remains findable under About SOS and in the footer; if verification is a frequent user task, it can also become a small text utility link beside Request a Quote.
 - Careers stays secondary to service discovery unless hiring is a priority.

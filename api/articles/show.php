@@ -7,6 +7,9 @@
 include_once '../config/database.php';
 include_once '../config/session.php';
 
+$role = strtolower($_SESSION['role'] ?? '');
+$canViewUnpublished = in_array($role, ['admin', 'manager'], true);
+
 $database = new Database();
 $db = $database->getConnection();
 
@@ -25,7 +28,7 @@ try {
             "SELECT a.*, c.name AS category_name
              FROM articles a
              LEFT JOIN categories c ON a.category_id = c.id
-             WHERE a.id = :id LIMIT 1"
+             WHERE a.id = :id" . ($canViewUnpublished ? '' : " AND a.status = 'published'") . " LIMIT 1"
         );
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     } else if ($slug) {
@@ -33,7 +36,7 @@ try {
             "SELECT a.*, c.name AS category_name
              FROM articles a
              LEFT JOIN categories c ON a.category_id = c.id
-             WHERE a.slug = :slug LIMIT 1"
+             WHERE a.slug = :slug" . ($canViewUnpublished ? '' : " AND a.status = 'published'") . " LIMIT 1"
         );
         $stmt->bindParam(':slug', $slug);
     } else {

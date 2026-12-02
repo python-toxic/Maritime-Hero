@@ -73,6 +73,7 @@ export function usePdfPage({
         canvas.style.height = `${containerWidth * (unscaledViewport.height / unscaledViewport.width)}px`;
 
         const renderTask = page.render({
+          canvas,
           canvasContext: context,
           viewport,
         });

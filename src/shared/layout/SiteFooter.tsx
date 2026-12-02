@@ -63,14 +63,9 @@ export function SiteFooter() {
         </div>
         <div className="mt-10 border-t border-border pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-muted-foreground">
           <span>© {new Date().getFullYear()} SOS India. All rights reserved.</span>
-          <a
-            href="https://cureo-r5nw.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm sm:text-base font-semibold text-foreground hover:text-foreground transition-colors inline-flex items-center gap-2"
-          >
-            Platform Developed by CUREO Developers
-          </a>
+          <Link to="/admin" className="hover:text-foreground transition-colors">
+            Admin login
+          </Link>
         </div>
       </div>
     </footer>

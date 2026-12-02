@@ -7,21 +7,35 @@
 
 include_once '../config/database.php';
 include_once '../config/session.php';
+include_once '../config/auth.php';
 
 $database = new Database();
 $db = $database->getConnection();
 
-$page  = isset($_GET['page'])  ? (int)$_GET['page']  : 1;
-$limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 200;
+$page  = max(1, (int)($_GET['page'] ?? 1));
+$limit = min(200, max(1, (int)($_GET['limit'] ?? 20)));
 $offset = ($page - 1) * $limit;
+
+$status = $_GET['status'] ?? 'published';
+$allowedStatuses = ['published', 'draft', 'submitted', 'approved', 'rejected', 'scheduled', 'all'];
+if (!in_array($status, $allowedStatuses, true)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'error' => 'Invalid article status']);
+    exit;
+}
+
+// Only authenticated content managers may request drafts or an unfiltered list.
+if ($status !== 'published') {
+    require_roles(['admin', 'manager']);
+}
 
 // Start with a base query
 $whereClauses = [];
 $params = [];
 
-if (isset($_GET['status']) && $_GET['status'] !== 'all') {
-    $whereClauses[] = "status = :status";
-    $params[':status'] = $_GET['status'];
+if ($status !== 'all') {
+    $whereClauses[] = "a.status = :status";
+    $params[':status'] = $status;
 }
 
 if (isset($_GET['category'])) {
@@ -50,7 +64,7 @@ try {
               FROM articles a
               LEFT JOIN categories c ON a.category_id = c.id
               $whereSql
-              ORDER BY a.updated_at DESC
+              ORDER BY CASE WHEN a.status = 'published' THEN COALESCE(a.published_at, a.updated_at) ELSE a.updated_at END DESC
               LIMIT :limit OFFSET :offset";
     $stmt  = $db->prepare($query);
 

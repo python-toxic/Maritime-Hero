@@ -153,3 +153,167 @@
     height: 0;
   }
 }
+
+/* Compact service cards layer a curved photograph over the copy panel. */
+.home-service-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-service-card-image {
+  border-radius: 10px 10px 15px 15px;
+  box-shadow: 0 3px 10px rgb(16 37 68 / 13%);
+}
+
+.home-service-card-content {
+  flex: 1;
+  margin-top: -16px;
+  padding: 28px 18px 16px;
+  border: 1px solid #dfe5eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.home-service-card-link::after {
+  display: none;
+}
+
+/* Restrained, consistent hover feedback for homepage feature cards and imagery. */
+@media (hover: hover) and (pointer: fine) {
+  .home-motion .home-hover-card {
+    transition-property: transform, box-shadow, border-color;
+    transition-duration: 260ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .home-motion .home-hover-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgb(16 37 68 / 9%);
+  }
+
+  .home-motion .home-hover-image {
+    transition-duration: 560ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .home-motion .home-service-card-content {
+    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .home-motion .home-service-card:hover .home-service-card-content {
+    transform: translateY(-2px);
+  }
+
+  .home-motion .home-service-card-arrow {
+    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .home-motion .home-service-card:hover .home-service-card-arrow {
+    transform: translateX(2px);
+  }
+}
+
+.home-service-card-link,
+.home-text-cta,
+.home-animated-cta {
+  position: relative;
+}
+
+.about-mission-inner {
+  --about-mission-bleed: max(6.05vw, calc(50vw - 700px));
+}
+
+@media (min-width: 1024px) {
+  .about-mission-vessel {
+    right: calc(10vw - var(--about-mission-bleed) - min(48vw, 912px));
+  }
+
+  .about-mission-rings {
+    right: calc(10vw - var(--about-mission-bleed) - min(55vw, 1045px));
+  }
+}
+
+.home-service-card-link::after,
+.home-text-cta::after,
+.home-animated-cta::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background-color: currentColor;
+  content: "";
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.home-service-card-link:hover::after,
+.home-service-card-link:focus-visible::after,
+.home-text-cta:hover::after,
+.home-text-cta:focus-visible::after,
+.home-animated-cta:hover::after,
+.home-animated-cta:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.home-service-card-link::after {
+  display: none;
+}
+
+.home-text-cta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: #174b8c;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: color 180ms ease;
+}
+
+.home-text-cta:hover {
+  color: #102544;
+}
+
+.home-text-cta--medium {
+  font-weight: 500;
+}
+
+.home-text-cta:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid #174b8c;
+  outline-offset: 4px;
+}
+
+.home-text-cta-arrow {
+  transition: transform 180ms ease;
+}
+
+.home-text-cta:hover .home-text-cta-arrow,
+.home-text-cta:focus-visible .home-text-cta-arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-motion .home-hover-card,
+  .home-motion .home-hover-image,
+  .home-motion .home-service-card-content,
+  .home-motion .home-service-card-arrow,
+  .home-service-card-link::after,
+  .home-text-cta::after,
+  .home-animated-cta::after,
+  .home-text-cta,
+  .home-text-cta-arrow {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .home-mission-link,
+  .home-mission-link svg {
+    transition-duration: 0.01ms !important;
+  }
+}

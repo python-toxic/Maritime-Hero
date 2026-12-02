@@ -1,57 +1,46 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import type { AuthUser, AuthSession } from "../types";
+import type { AuthUser } from "../types";
+import { destroySession, getCurrentSession } from "./auth";
 
 interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (user: AuthUser, token: string) => void;
-  logout: () => void;
+  login: (user: AuthUser) => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const AUTH_STORAGE_KEY = "sos_insights_auth_session";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Hydrate auth state from localStorage on mount
+  // PHP's session cookie is the source of truth across reloads and app paths.
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (stored) {
-        const session: AuthSession = JSON.parse(stored);
-        if (session.expiresAt > Date.now()) {
-          setUser(session.user);
-        } else {
-          // Session expired
-          localStorage.removeItem(AUTH_STORAGE_KEY);
-        }
-      }
-    } catch (e) {
-      console.error("Failed to parse auth session", e);
-    } finally {
+    let active = true;
+    void getCurrentSession().then((sessionUser) => {
+      if (!active) return;
+      setUser(sessionUser);
       setIsLoading(false);
-    }
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const login = (newUser: AuthUser, token: string) => {
+  const login = (newUser: AuthUser) => {
     setUser(newUser);
-    const session: AuthSession = {
-      user: newUser,
-      token,
-      expiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
-    };
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
   };
 
-  const logout = () => {
+  const logout = async () => {
     setUser(null);
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    // Ideally redirect to login here, but since it's a context,
-    // the component calling logout should handle navigation.
+    try {
+      await destroySession();
+    } catch {
+      // Clear the local view even if the server is temporarily unreachable.
+    }
   };
 
   return (

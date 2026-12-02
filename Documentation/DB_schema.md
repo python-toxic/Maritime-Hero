@@ -1,188 +1,56 @@
-# Database Schema Reference
+# Database and Migration Guide
 
-This file is the project’s practical database guide for interns and developers. It explains the tables that matter for the CMS, auth flow, content approval, and scheduled publishing.
+This is a practical map of the database structures used by the current app. It was refreshed on 13 November 2026. The live Hostinger database is not available from this repository, so local SQL files do not prove which migrations have been applied in production.
 
-Use it as a working reference, but treat the actual SQL in [api/database.sql](api/database.sql) and the migration files under [api/migrations](api/migrations) as the source of truth.
+## Sources and precedence
 
-## 1. Current active schema overview
+1. **Live database inspection** is required before production migrations or claims about deployed tables.
+2. **PHP endpoints and current migration SQL** show how this code expects the database to behave.
+3. [`u131504548_Insights.sql`](../u131504548_Insights.sql) is a repository-root SQL export/snapshot; it is not a migration runner or guaranteed current production schema.
+4. [`db_table_schema.json`](../db_table_schema.json) is a reference artifact and may lag the code.
 
-The active project schema is centered on these core tables:
+There is no `api/database.sql` file in this checkout. Schema changes are recorded in `api/migrations/`.
 
-- roles
-- users
-- password_history
-- admin_log
-- categories
-- articles
-- faqs
-- uploads
-- review_history
+## Feature data areas
 
-## 2. Core tables and purpose
+### Authentication and users
 
-### roles
-Purpose: defines the app’s user roles.
+The export contains legacy and current-looking identity/session tables (including `admins`, `users`, and `user_sessions`). Do not assume every exported table is read by the running app. Trace the current auth endpoints and `api/config/session.php` before changing identity tables. Protected API routes use the PHP session and role helpers in `api/config/auth.php`.
 
-Columns:
-- id: primary key
-- name: role name such as admin, manager, employee
-- created_at: record creation timestamp
+### Articles, newsletters, FAQs, and review
 
-### users
-Purpose: authentication and profile data.
+The export contains `articles`, `categories`, `faqs`, and `review_history`, alongside user and upload tables. The article endpoints and migrations define the actual workflow. Migration `005_article_scheduling.sql` adds `scheduled_at` and `published_at` and extends the article and review decision enums for scheduling. The publish cron is under `api/cron/`.
 
-Columns:
-- id: primary key
-- email: login email, unique
-- password_hash: hashed password
-- secret_code: password recovery / reset code
-- role_id: FK to roles.id
-- status: active/inactive user state
-- created_by: user who created this account
-- created_at: account creation time
-- updated_at: last update time
-- last_login_at: optional login tracking
-- last_password_reset_at: optional password reset tracking
-- is_deleted: soft-delete flag (if used in app logic)
+Statuses and relations can change between schema versions; use the specific endpoint and migration rather than assuming all CMS content shares one workflow.
 
-Notes:
-- This is the main identity table for the admin system.
-- The app uses role-based access patterns and server-side session checks.
+### Services
 
-### password_history
-Purpose: keeps a history of password changes for audit/recovery tracking.
+Migration `006_services.sql` creates `services` and inserts six initial records. Current columns include:
 
-Columns:
-- id: primary key
-- user_id: FK to users.id
-- old_password_hash: previous password hash
-- new_password_hash: new password hash
-- reset_at: timestamp of password change
+- `id`, unique `slug`, `title`, `short_description`, `summary`, JSON `focus`
+- `service_group`, `image_url`, `status` (`draft` or `published`)
+- `show_on_home`, `sort_order`, `created_at`, and `updated_at`
 
-### admin_log
-Purpose: records system activity such as login and password reset events.
+The PHP endpoint is `api/services/index.php`. Public GET returns published rows; `?admin=1` requires admin or manager and returns all rows. POST/PUT require admin or manager. `api/services/upload.php` handles service image uploads. The frontend permission is `canManageServices` in `src/lib/permissions.ts` and must be backed by the endpoint checks.
 
-Columns:
-- id: primary key
-- action: action name like login or password_reset
-- actor_id: user responsible for the action
-- description: descriptive log text
-- created_at: timestamp
+The Services admin form and API manage `show_on_home` and `sort_order`. Public API results are ordered by display order, and the homepage section selects published services marked for homepage display. A successful empty public response is authoritative; sample services are used only when the API fails. Check the live schema before deployment; repository migrations do not prove production state.
 
-Notes:
-- The current implementation uses actor_id and description, not the older entity-based log structure described in older docs.
+### Courses and Training
 
-### categories
-Purpose: shared categories for both articles and FAQs.
+Migration `007_courses.sql` creates the `courses` table. The Courses CMS uses `api/courses/index.php` and `api/courses/upload.php`; admins and managers can create and edit records with direct draft/publish actions. Public `/training` catalogue and `/training/:slug` detail routes read published courses. The homepage training section displays published courses marked `show_on_home`, ordered by `sort_order`. The migration creates the table but does not seed course rows. These files show the expected repository implementation; inspect the live database and API deployment before claiming production availability.
 
-Columns:
-- id: primary key
-- name: category name
-- type: articles or faqs
-- slug: URL-friendly slug
-- color: optional UI color
-- created_at: category creation time
+## Migration practice
 
-Notes:
-- Categories are reused across content types.
-- The app resolves article and FAQ categories by name or by category_id depending on the endpoint.
+- Read the migration in full and inspect the target database before running it.
+- Confirm whether it is safe to rerun. `006_services.sql` creates a table and inserts seed rows, so it is a one-time migration, not an idempotent setup script.
+- Back up the database before production schema changes. Record the applied migration and deployment result.
+- Keep new feature schema in a new numbered migration. Do not rewrite already deployed migration files to represent later changes.
+- Ensure the PHP/API code deployed alongside a migration matches the resulting schema.
 
-### articles
-Purpose: stores newsletters / insights content.
+## Useful source files
 
-Columns:
-- id: primary key
-- slug: article URL slug
-- title: article headline
-- excerpt: short summary
-- featured_image_url: main image URL
-- body: long HTML/markdown content
-- category_id: FK to categories.id
-- status: article lifecycle state
-- author: legacy author display field
-- created_at: creation time
-- updated_at: last update time
-- author_id: FK to users.id
-- approved_by: user who approved the article
-- approved_at: approval timestamp
-- submitted_at: submission timestamp
-- content_source: cms or pdf
-- pdf_file_path: PDF location if content came from PDF
-- scheduled_at: scheduled publication time
-- published_at: actual publication time
-
-Notes:
-- status includes draft, submitted, approved, scheduled, published, rejected in the current workflow.
-- author and author_id both exist because author is a legacy display value while author_id is the actual relation to the user table.
-- Scheduled publishing is implemented in the migration files and cron workflow.
-
-### faqs
-Purpose: stores FAQ questions and answers.
-
-Columns:
-- id: primary key
-- question: FAQ text
-- answer: FAQ answer
-- category_id: FK to categories.id
-- status: draft/submitted/approved/published/rejected lifecycle
-- order: display ordering
-- created_at: creation time
-- updated_at: last update time
-- author_id: FK to users.id
-- approved_by: FK to users.id
-- approved_at: approval timestamp
-- submitted_at: submission timestamp
-
-### uploads
-Purpose: tracks uploaded files associated with content.
-
-Columns:
-- id: primary key
-- filename: stored file name
-- original_name: original upload name
-- mime_type: file type
-- size: file size in bytes
-- path: stored file path
-- article_id: related article
-- uploaded_by: FK to users.id
-- created_at: upload timestamp
-
-Notes:
-- This table is used for assets and media uploads.
-- The size column is an important field and should be treated as the file size in bytes.
-
-### review_history
-Purpose: audit trail for content review decisions.
-
-Columns:
-- id: primary key
-- content_type: article / faq
-- content_id: related content item
-- reviewer_id: FK to users.id
-- decision: submitted, approved, rejected, scheduled, published
-- notes: review comment or reason
-- created_at: action timestamp
-
-Notes:
-- This is the main audit trail for editorial approval and publishing decisions.
-
-## 3. Important schema realities for this project
-
-- There is no active user_sessions table in the current schema used by the app.
-- The current app relies more on PHP session cookies and session checks than on a dedicated session table.
-- The database has evolved over time using migration files; older docs may mention older structures that are no longer active.
-- Scheduled publishing is part of the real data model, not just a planned feature.
-- The article status flow is not limited to draft/submitted/approved/published; scheduled is an active state.
-
-## 4. Source of truth
-
-When in doubt, check these first:
-
-- [api/database.sql](api/database.sql)
-- [api/migrations](api/migrations)
-- [api/articles](api/articles)
-- [api/faqs](api/faqs)
-- [api/auth](api/auth)
-- [api/config](api/config)
-
-This file is meant to help a new developer understand the system quickly, not to replace the working SQL files.
+- `api/migrations/005_article_scheduling.sql`
+- `api/migrations/006_services.sql`
+- `api/articles/`, `api/faqs/`, `api/services/`
+- `api/config/database.php`, `api/config/session.php`, `api/config/auth.php`
+- Repository-root SQL snapshot: `u131504548_Insights.sql`

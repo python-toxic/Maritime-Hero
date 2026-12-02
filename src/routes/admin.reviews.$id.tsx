@@ -41,6 +41,7 @@ function ReviewDetail() {
   }
 
   const handleApprove = () => {
+    if (!user || article.id === undefined) return;
     if (confirm("Are you sure you want to approve this content?")) {
       reviewMutation.mutate(
         { id: article.id, action: "approved", managerId: Number(user?.id) },
@@ -55,6 +56,7 @@ function ReviewDetail() {
   };
 
   const handleReject = () => {
+    if (!user || article.id === undefined) return;
     if (confirm("Are you sure you want to reject this content?")) {
       reviewMutation.mutate(
         { id: article.id, action: "rejected", managerId: Number(user?.id) },

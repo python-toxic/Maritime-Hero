@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Navigate, useRouterState } from "@tanstack/react-router";
 import { LoginPage } from "@/features/auth";
 import { AdminLayout } from "@/features/admin/components/AdminLayout";
 import { AuthProvider, useAuth } from "@/features/auth/lib/AuthContext";
@@ -17,6 +17,11 @@ function AdminRouteWrapper() {
 
 function AdminRouteContent() {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const appPathname = pathname.startsWith(`${basePath}/`)
+    ? pathname.slice(basePath.length)
+    : pathname;
 
   if (isLoading) {
     return (
@@ -27,7 +32,7 @@ function AdminRouteContent() {
   }
 
   // If we're at exactly /admin and authenticated, redirect based on role
-  const isExactAdmin = window.location.pathname === "/admin" || window.location.pathname === "/admin/";
+  const isExactAdmin = appPathname === "/admin" || appPathname === "/admin/";
   if (isAuthenticated && isExactAdmin) {
     if (user?.role === "admin") {
       return <Navigate to="/admin/dashboard" />;

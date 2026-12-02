@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import vesselImage from "../../../assets/Cargo-Vessel.png";
+import { ArrowRight } from "lucide-react";
+import vesselImage from "../../../assets/about-vessel-hero-raised.png";
 
 const brandSerif = {
   fontFamily: '"DM Serif Display", serif',
@@ -9,63 +10,50 @@ const brandSans = {
   fontFamily: "Inter, sans-serif",
 };
 
-const services = [
-  {
-    no: "01",
-    title: "Inventory of Hazardous Materials",
-    text: "Preparation, review and maintenance of vessel IHM documentation.",
-  },
-  {
-    no: "02",
-    title: "Ship surveys & inspection",
-    text: "Independent technical surveys to support compliance and safety.",
-  },
-  {
-    no: "03",
-    title: "Green ship recycling",
-    text: "Guidance for responsible and compliant vessel recycling.",
-  },
-  {
-    no: "04",
-    title: "Training & awareness",
-    text: "Practical training for safe maritime operations.",
-  },
-];
-
 export function AboutSection() {
   return (
-    <section
-      id="about"
-      className="w-full overflow-hidden bg-white py-20 text-[#0f2547] lg:py-24"
-    >
-      <div className="mx-auto w-full max-w-[1580px] px-5 sm:px-8 lg:px-0">
-        {/* ───────── Header ───────── */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:gap-0 lg:px-[50px]">
-          {/* Left: eyebrow + headline */}
-          <div className="min-w-0">
+    <section id="about" className="w-full overflow-hidden bg-white text-[#0f2547]">
+      <div className="relative isolate mx-auto w-full px-5 sm:px-8 lg:px-[6.05%]">
+        <div className="about-mission-inner relative mx-auto flex min-h-[590px] w-full max-w-[1400px] flex-col justify-center py-14 sm:py-16 lg:min-h-[clamp(440px,38vw,720px)] lg:py-16">
+          <div
+            aria-hidden="true"
+            className="about-mission-rings pointer-events-none absolute bottom-[-125%] aspect-square w-[min(110vw,2090px)] rounded-full bg-[repeating-radial-gradient(circle,transparent_0,transparent_52px,rgb(16_37_68_/_6%)_53px,transparent_54px)]"
+          />
+          <div
+            aria-hidden="true"
+            className="about-mission-vessel pointer-events-none relative z-[1] order-2 mx-auto mt-8 aspect-square w-[min(88vw,460px)] overflow-hidden rounded-full sm:w-[min(78vw,500px)] lg:absolute lg:top-full lg:order-none lg:mt-0 lg:w-[min(96vw,1824px)] lg:-translate-y-[37%]"
+          >
+            <img
+              src={vesselImage}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+
+          <div className="relative z-10 max-w-[820px] lg:w-[48%]">
             <div className="mb-5 flex items-center gap-4">
-              <span className="h-px w-[46px] shrink-0 bg-[#0f2547]" />
               <p
-                className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0f2547]"
+                className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0f2547] lg:text-[13px]"
                 style={brandSans}
               >
-                About SOS India
+                Our mission
               </p>
+              <span className="h-px w-[46px] shrink-0 bg-[#b4553a]" />
             </div>
 
             <h2
-              className="max-w-[820px] text-[clamp(2.4rem,4.4vw,4.35rem)] leading-[0.98] tracking-[-0.03em] text-[#0f2547]"
+              className="max-w-[820px] text-[clamp(2.35rem,4.5vw,5rem)] leading-[0.99] tracking-[-0.035em] text-[#0f2547]"
               style={brandSerif}
             >
-              Maritime expertise for safer, more sustainable operations.
+              Maritime expertise for safer, more{" "}
+              <em className="font-normal text-[#b4553a]">sustainable</em> operations.
             </h2>
-          </div>
 
-          {/* Right: divider + description + link */}
-          <div className="flex min-w-0 lg:border-l lg:border-[#d9dde3] lg:pl-[34px]">
-            <div className="max-w-[560px] lg:mt-[30px]">
+            <div className="mt-7 max-w-[600px]">
               <p
-                className="text-[15px] leading-[1.8] text-[#5f76a0] lg:text-[16.5px]"
+                className="text-[12px] leading-[1.55] text-[#455b78] sm:text-[13px] lg:text-[18px]"
                 style={brandSans}
               >
                 Solution Overall For Shipping India (SOS) Pvt. Ltd. provides
@@ -75,71 +63,16 @@ export function AboutSection() {
 
               <Link
                 to="/contact"
-                className="mt-7 inline-flex items-center gap-4 border-b border-[#0f2547] pb-2 text-[15px] font-medium text-[#0f2547] transition-opacity hover:opacity-70"
+                className="home-text-cta home-text-cta--medium mt-4"
                 style={brandSans}
               >
                 Contact our team
-                <span className="h-px w-5 bg-[#0f2547]" />
+                <ArrowRight aria-hidden="true" className="home-text-cta-arrow h-4 w-4" />
               </Link>
             </div>
           </div>
         </div>
 
-        {/* ───────── Image banner ───────── */}
-        <div className="group relative mt-10 h-[340px] overflow-hidden rounded-[22px] sm:h-[400px] lg:mt-10 lg:h-[439px] lg:rounded-[30px]">
-          <img
-            src={vesselImage}
-            alt="Vessel in dry dock at an Indian shipyard at sunset"
-            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
-          />
-
-          {/* Bottom gradient for caption legibility */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#0b1a33]/75 via-[#0b1a33]/30 to-transparent" />
-
-          {/* Bottom-left caption */}
-          <p
-            className="absolute bottom-5 left-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white sm:left-8 lg:bottom-[26px] lg:left-[50px]"
-            style={brandSans}
-          >
-            MARITIME SOLUTIONS WORLDWIDE
-          </p>
-        </div>
-
-        {/* ───────── Services ───────── */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4">
-          {services.map((item, i) => (
-            <div
-              key={item.no}
-              className={[
-                "min-w-0 py-5 lg:py-0 lg:pl-[23px] lg:pr-8",
-                i !== 0 ? "border-t border-[#e4e6ea] sm:[&:nth-child(2)]:border-t-0 lg:border-t-0 lg:border-l" : "",
-                i === 2 ? "sm:border-t sm:border-[#e4e6ea] lg:border-t-0" : "",
-                i === 3 ? "sm:border-l sm:border-[#e4e6ea]" : "",
-              ].join(" ")}
-            >
-              <p
-                className="text-[10px] font-semibold tracking-[0.18em] text-[#b4553a]"
-                style={brandSans}
-              >
-                {item.no}
-              </p>
-
-              <h3
-                className="mt-3 text-[22px] leading-[1.05] tracking-[-0.01em] text-[#0f2547]"
-                style={brandSerif}
-              >
-                {item.title}
-              </h3>
-
-              <p
-                className="mt-2 max-w-[300px] text-[14.5px] leading-[1.6] text-[#6a7fa3]"
-                style={brandSans}
-              >
-                {item.text}
-              </p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

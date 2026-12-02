@@ -1,3 +1,9 @@
+# Historical feature-log snapshot — do not append
+
+This is an older copy of a feature log and does not reflect the current application. The canonical, ongoing implementation log is the repository-root [`Ft-Logs.md`](../Ft-Logs.md). Keep this snapshot only as historical context; check current code and [features.md](features.md) for implemented behavior.
+
+---
+
 # Feature Log: Homepage Navbar and Hero Update
 
 ## 1) What changed and why

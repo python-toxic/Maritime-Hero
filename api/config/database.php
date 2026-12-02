@@ -8,22 +8,32 @@
 // Skip HTTP headers when included from CLI cron jobs
 $isCliRequest = php_sapi_name() === 'cli';
 
-// Allow from any origin during development, or configure specific origin for production
-if (!$isCliRequest && isset($_SERVER['HTTP_ORIGIN'])) {
-    header("Access-Control-Allow-Origin: {$_SERVER['HTTP_ORIGIN']}");
-    header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Max-Age: 86400');
-}
+// Credentialed CORS must use an explicit origin allowlist. Same-origin requests
+// do not need CORS; cross-origin deployments should set API_ALLOWED_ORIGINS to
+// a comma-separated list of exact frontend origins.
+if (!$isCliRequest) {
+    header('Vary: Origin');
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $configuredOrigins = getenv('API_ALLOWED_ORIGINS') ?: '';
+    $allowedOrigins = array_filter(array_map('trim', explode(',', $configuredOrigins)));
 
-// Access-Control headers are received during OPTIONS requests
-if (!$isCliRequest && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    if (isset($_SERVER['HTTP_ACCESS_CONTROL_REQUEST_METHOD']))
-        header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
-    
-    if (isset($_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS']))
-        header("Access-Control-Allow-Headers: {$_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS']}");
+    if ($origin !== '' && in_array($origin, $allowedOrigins, true)) {
+        header("Access-Control-Allow-Origin: {$origin}");
+        header('Access-Control-Allow-Credentials: true');
+        header('Access-Control-Max-Age: 86400');
+    }
 
-    exit(0);
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        if ($origin === '' || !in_array($origin, $allowedOrigins, true)) {
+            http_response_code(403);
+            exit;
+        }
+
+        header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+        header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
+        http_response_code(204);
+        exit;
+    }
 }
 
 // Global Headers (web requests only)

@@ -1,9 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
-import {
-  slugify,
-  useSaveArticle
-} from "@/features/admin/lib/articles";
+import { slugify, useSaveArticle } from "@/features/admin/lib/articles";
 import { imagesApi } from "@/lib/api";
 import { type AdminArticle } from "@/features/admin/types";
 import {
@@ -18,6 +15,7 @@ import { bodyToText, textToBody } from "./editor/parseBody";
 import { useAuth } from "@/features/auth/lib/AuthContext";
 import { AlertCircle, Pencil, Trash2 } from "lucide-react";
 import { PdfUploader } from "./PdfUploader";
+import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 
 interface Props {
   initial?: AdminArticle;
@@ -35,13 +33,9 @@ export function ArticleEditor({ initial, mode }: Props) {
   // We'll pick a sensible default once the categories finish loading.
   const [category, setCategory] = useState<string>(() => initial?.category ?? "");
   const [coverImage, setCoverImage] = useState(initial?.coverImage ?? "");
-  const [content, setContent] = useState(() =>
-    initial ? bodyToText(initial.body) : "",
-  );
+  const [content, setContent] = useState(() => (initial ? bodyToText(initial.body) : ""));
   const { user } = useAuth();
-  const [author, setAuthor] = useState(
-    initial?.author ?? user?.name ?? "SOS India Editorial",
-  );
+  const [author, setAuthor] = useState(initial?.author ?? user?.name ?? "SOS India Editorial");
   const [newCat, setNewCat] = useState("");
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState("");
@@ -64,7 +58,7 @@ export function ArticleEditor({ initial, mode }: Props) {
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [contentType, setContentType] = useState<"cms" | "pdf">(
-    (initial?.content_source as "cms" | "pdf") ?? "cms"
+    (initial?.content_source as "cms" | "pdf") ?? "cms",
   );
   const [pdfUrl, setPdfUrl] = useState(initial?.pdf_file_path ?? "");
 
@@ -82,8 +76,8 @@ export function ArticleEditor({ initial, mode }: Props) {
         },
         onError: () => {
           setNewCat("");
-        }
-      }
+        },
+      },
     );
   };
 
@@ -168,40 +162,37 @@ export function ArticleEditor({ initial, mode }: Props) {
     }
   };
 
-  const latestRejectionNote = initial?.status === "rejected" 
-    ? initial?.review_history?.find(h => h.decision === "rejected")?.notes 
-    : null;
+  const latestRejectionNote =
+    initial?.status === "rejected"
+      ? initial?.review_history?.find((h) => h.decision === "rejected")?.notes
+      : null;
 
   return (
     <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            {mode === "new" ? "New article" : "Edit article"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Write your newsletter or insight, then submit it for review.
-          </p>
-        </div>
-        <div className="flex gap-2 sm:shrink-0">
-          <button
-            type="button"
-            disabled={saveMutation.isPending}
-            onClick={() => handleSubmit("draft")}
-            className="h-10 w-full rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50 sm:w-auto"
-          >
-            Save Draft
-          </button>
-          <button
-            type="button"
-            disabled={saveMutation.isPending}
-            onClick={() => handleSubmit("submitted")}
-            className="h-10 w-full rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:w-auto"
-          >
-            Submit For Review
-          </button>
-        </div>
-      </div>
+      <AdminPageHeader
+        title={mode === "new" ? "New newsletter" : "Edit newsletter"}
+        description="Write your newsletter or insight, then submit it for editorial review."
+        action={
+          <>
+            <button
+              type="button"
+              disabled={saveMutation.isPending}
+              onClick={() => handleSubmit("draft")}
+              className="h-10 w-full rounded-md border border-input bg-background px-4 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50 sm:w-auto"
+            >
+              Save Draft
+            </button>
+            <button
+              type="button"
+              disabled={saveMutation.isPending}
+              onClick={() => handleSubmit("submitted")}
+              className="h-10 w-full rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 sm:w-auto"
+            >
+              Submit For Review
+            </button>
+          </>
+        }
+      />
 
       {saveError && (
         <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
@@ -256,7 +247,7 @@ export function ArticleEditor({ initial, mode }: Props) {
           )}
         </div>
 
-        <aside className="space-y-6">
+        <aside className="space-y-6 lg:sticky lg:top-6">
           <Field label="Content Type">
             <select
               value={contentType}
@@ -345,75 +336,169 @@ export function ArticleEditor({ initial, mode }: Props) {
                 Add
               </button>
             </div>
-            {category && (() => {
-              const selectedCat = categoryItems.find(c => c.name === category);
-              if (!selectedCat) return null;
-              return (
-                <div className="mt-2 flex gap-1.5" key={selectedCat.id}>
-                  <button
-                    type="button"
-                    onClick={() => { setRenameValue(selectedCat.name); setRenameOpen(true); }}
-                    className="flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-input bg-background px-2 text-xs text-foreground hover:bg-accent transition-colors"
-                  >
-                    <Pencil className="h-3 w-3" /> Rename
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteOpen(true)}
-                    className="flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-destructive/30 bg-background px-2 text-xs text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    <Trash2 className="h-3 w-3" /> Delete
-                  </button>
-                </div>
-              );
-            })()}
+            {category &&
+              (() => {
+                const selectedCat = categoryItems.find((c) => c.name === category);
+                if (!selectedCat) return null;
+                return (
+                  <div className="mt-2 flex gap-1.5" key={selectedCat.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRenameValue(selectedCat.name);
+                        setRenameOpen(true);
+                      }}
+                      className="flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-input bg-background px-2 text-xs text-foreground hover:bg-accent transition-colors"
+                    >
+                      <Pencil className="h-3 w-3" /> Rename
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteOpen(true)}
+                      className="flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-destructive/30 bg-background px-2 text-xs text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <Trash2 className="h-3 w-3" /> Delete
+                    </button>
+                  </div>
+                );
+              })()}
 
             {/* Rename modal */}
-            {renameOpen && (() => {
-              const selectedCat = categoryItems.find(c => c.name === category);
-              return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => { setRenameOpen(false); setRenameValue(""); }}>
-                  <div className="w-full max-w-sm rounded-lg border bg-background p-6 shadow-lg" onClick={e => e.stopPropagation()}>
-                    <h3 className="text-sm font-semibold">Rename Category</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">Enter a new name for this category.</p>
-                    <input
-                      value={renameValue}
-                      onChange={(e) => setRenameValue(e.target.value)}
-                      className="mt-3 h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"
-                      autoFocus
-                      onKeyDown={(e) => { if (e.key === "Enter" && selectedCat) { updateCategory.mutate({ id: selectedCat.id, name: renameValue.trim(), type: "articles" }, { onSuccess: () => { setCategory(renameValue.trim()); setRenameOpen(false); setRenameValue(""); }, onError: (err: any) => { setSaveError(err.message); setRenameOpen(false); } }); } }}
-                    />
-                    <div className="mt-4 flex justify-end gap-2">
-                      <button onClick={() => { setRenameOpen(false); setRenameValue(""); }} className="h-8 rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent transition-colors">Cancel</button>
-                      <button onClick={() => { if (selectedCat) { updateCategory.mutate({ id: selectedCat.id, name: renameValue.trim(), type: "articles" }, { onSuccess: () => { setCategory(renameValue.trim()); setRenameOpen(false); setRenameValue(""); }, onError: (err: any) => { setSaveError(err.message); setRenameOpen(false); } }); } }} disabled={updateCategory.isPending} className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors">
-                        {updateCategory.isPending ? "Saving..." : "Save"}
-                      </button>
+            {renameOpen &&
+              (() => {
+                const selectedCat = categoryItems.find((c) => c.name === category);
+                return (
+                  <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                    onClick={() => {
+                      setRenameOpen(false);
+                      setRenameValue("");
+                    }}
+                  >
+                    <div
+                      className="w-full max-w-sm rounded-lg border bg-background p-6 shadow-lg"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <h3 className="text-sm font-semibold">Rename Category</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Enter a new name for this category.
+                      </p>
+                      <input
+                        value={renameValue}
+                        onChange={(e) => setRenameValue(e.target.value)}
+                        className="mt-3 h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:border-primary"
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && selectedCat) {
+                            updateCategory.mutate(
+                              { id: selectedCat.id, name: renameValue.trim(), type: "articles" },
+                              {
+                                onSuccess: () => {
+                                  setCategory(renameValue.trim());
+                                  setRenameOpen(false);
+                                  setRenameValue("");
+                                },
+                                onError: (err: any) => {
+                                  setSaveError(err.message);
+                                  setRenameOpen(false);
+                                },
+                              },
+                            );
+                          }
+                        }}
+                      />
+                      <div className="mt-4 flex justify-end gap-2">
+                        <button
+                          onClick={() => {
+                            setRenameOpen(false);
+                            setRenameValue("");
+                          }}
+                          className="h-8 rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (selectedCat) {
+                              updateCategory.mutate(
+                                { id: selectedCat.id, name: renameValue.trim(), type: "articles" },
+                                {
+                                  onSuccess: () => {
+                                    setCategory(renameValue.trim());
+                                    setRenameOpen(false);
+                                    setRenameValue("");
+                                  },
+                                  onError: (err: any) => {
+                                    setSaveError(err.message);
+                                    setRenameOpen(false);
+                                  },
+                                },
+                              );
+                            }
+                          }}
+                          disabled={updateCategory.isPending}
+                          className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                        >
+                          {updateCategory.isPending ? "Saving..." : "Save"}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
 
             {/* Delete confirmation modal */}
-            {deleteOpen && (() => {
-              const selectedCat = categoryItems.find(c => c.name === category);
-              return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setDeleteOpen(false)}>
-                  <div className="w-full max-w-sm rounded-lg border bg-background p-6 shadow-lg" onClick={e => e.stopPropagation()}>
-                    <h3 className="text-sm font-semibold">Delete Category</h3>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Are you sure you want to delete <strong>{selectedCat?.name}</strong>? This cannot be undone.
-                    </p>
-                    <div className="mt-4 flex justify-end gap-2">
-                      <button onClick={() => setDeleteOpen(false)} className="h-8 rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent transition-colors">Cancel</button>
-                      <button onClick={() => { if (selectedCat) { deleteCategory.mutate(selectedCat.id, { onSuccess: () => { setDeleteOpen(false); if (category === selectedCat.name) { setCategory(articleCategories[0] || ""); } }, onError: (err: any) => { setSaveError(err.message); setDeleteOpen(false); } }); } }} disabled={deleteCategory.isPending} className="h-8 rounded-md bg-destructive px-3 text-xs font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors">
-                        {deleteCategory.isPending ? "Deleting..." : "Delete"}
-                      </button>
+            {deleteOpen &&
+              (() => {
+                const selectedCat = categoryItems.find((c) => c.name === category);
+                return (
+                  <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                    onClick={() => setDeleteOpen(false)}
+                  >
+                    <div
+                      className="w-full max-w-sm rounded-lg border bg-background p-6 shadow-lg"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <h3 className="text-sm font-semibold">Delete Category</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Are you sure you want to delete <strong>{selectedCat?.name}</strong>? This
+                        cannot be undone.
+                      </p>
+                      <div className="mt-4 flex justify-end gap-2">
+                        <button
+                          onClick={() => setDeleteOpen(false)}
+                          className="h-8 rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (selectedCat) {
+                              deleteCategory.mutate(selectedCat.id, {
+                                onSuccess: () => {
+                                  setDeleteOpen(false);
+                                  if (category === selectedCat.name) {
+                                    setCategory(articleCategories[0] || "");
+                                  }
+                                },
+                                onError: (err: any) => {
+                                  setSaveError(err.message);
+                                  setDeleteOpen(false);
+                                },
+                              });
+                            }
+                          }}
+                          disabled={deleteCategory.isPending}
+                          className="h-8 rounded-md bg-destructive px-3 text-xs font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50 transition-colors"
+                        >
+                          {deleteCategory.isPending ? "Deleting..." : "Delete"}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
           </Field>
 
           <Field label="Author">
@@ -440,9 +525,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-medium text-foreground">
-        {label}
-      </label>
+      <label className="mb-1.5 block text-xs font-medium text-foreground">{label}</label>
       {children}
       {hint && <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>}
     </div>

@@ -1,57 +1,71 @@
-# Feature Visual Guide
+# Feature Visual Brief Guide
 
-After each meaningful UI section or feature implementation, create a concise **Feature Visual Brief** to help a beginner developer understand what was built and how it works.
+Use this guide when a visual brief is needed to explain a meaningful feature to a beginner or to a separate image/diagram generator. Inspect the implementation and current documentation first. Do not use a visual brief as a substitute for the repository change log in the root `Ft-Logs.md`.
 
-Inspect the actual implementation and relevant project documentation before preparing the brief. Do not invent functionality or assume planned features are already implemented.
+## Brief format
 
-Include only these details:
+Return a copy-ready block titled **FEATURE VISUAL BRIEF**. Include only the relevant fields:
 
-1. **Feature Name:** A short, meaningful name identifying the section or feature.
-2. **Purpose:** What it does and why it exists.
-3. **User Interaction:** What the user or admin can do.
-4. **Working Flow:** 3–6 simple steps explaining how it works.
-5. **Technology Mapping:** Relevant UI, API, backend logic, database, or other mechanisms, showing how they connect. Include only applicable layers.
-6. **Key Rule:** Any important condition, permission, or behavior.
-7. **Outcome:** What happens when the feature works successfully.
+1. **Feature Name:** a clear name for the diagram.
+2. **Purpose:** what it does and why it exists.
+3. **User Interaction:** what the user or admin can do.
+4. **Working Flow:** 3–6 simple steps.
+5. **Technology Mapping:** the UI, route, query/API, PHP endpoint, permission, and database layers that actually apply.
+6. **Key Rule:** important access, status, fallback, or ordering behavior.
+7. **Outcome:** what a successful flow produces.
 
-Keep the explanation concise, beginner-friendly, and specific to the actual implementation. Use simple language and concrete details rather than unnecessary technical depth.
-
-Clearly distinguish implemented functionality from planned or unverified functionality. Omit irrelevant fields when necessary.
-
-Return the brief in a copy-ready block titled **FEATURE VISUAL BRIEF**. This text will be provided to a separate AI image generator, so prioritize information that can be translated into a simple flow diagram using labels, icons, boxes, arrows, or other visual elements.
-
-The feature name should also serve as a meaningful reference for the corresponding visual. Do not replace or duplicate the project's existing implementation logs.
+Label planned or unverified steps as such. Prefer a simple sequence of boxes and arrows; omit fields that do not apply.
 
 ---
+
+## Example: Services CMS and public pages (implemented)
 
 **FEATURE VISUAL BRIEF**
 
-**Feature Name:** Homepage Services Grid
+**Feature Name:** Services CMS and public catalogue
 
-**Purpose:**
-The homepage shows a premium maritime services panel that helps visitors quickly understand the main service offerings and builds trust in the company’s operating expertise.
+**Purpose:** Let permitted staff manage service records and show published service information on the public site.
 
-**User Interaction:**
-A visitor reviews the six service cards on the homepage. They can read the short copy and click the “Learn More →” link for a service, or use the “View All Services” link to move into the broader services journey.
+**User Interaction:** Admins and managers can view, create, and edit services. Visitors can browse the services list, open a detail page, and follow service links from the homepage or navbar.
 
 **Working Flow:**
-1. The homepage route renders the hero section and the Services section.
-2. ServicesSection reads the local service data array.
-3. The array is filtered to only published items and sorted by priority.
-4. Each item is rendered as a card with an image, title, description, and link.
-5. The user clicks a “Learn More” link to go to that service detail route.
+1. `src/features/public/services.ts` requests `/api/services/index.php` through the shared API request helper.
+2. The PHP endpoint returns published records publicly; `?admin=1` returns all records to an authenticated admin or manager.
+3. Public homepage, catalogue, detail page, and header render records from the shared Services query.
+4. Admin routes use `ServiceForm` to create or update records, set homepage visibility and order, and upload the service image; PHP checks the role and writes to `services`.
+5. The homepage shows published services selected for homepage placement, sorted by `sort_order`; the public hook falls back to sample services only when the API fails.
 
 **Technology Mapping:**
-- Frontend: ServicesSection.tsx renders the homepage card grid.
-- Data source: a structured mock array containing title, description, image, slug, href, published status, and priority.
-- Rendering flow: data -> filter published -> sort by priority -> map cards -> display in the UI.
-- Routing: TanStack Router links each service card to a route path such as /services/ihm-services.
-- Planned CMS flow: Admins will later choose which services appear on the homepage, while the full service collection will exist separately on a dedicated Services page. This future connection would use the current frontend rendering pattern but would be driven by backend-managed content rather than static mock data.
+- Frontend: `src/features/home/ServicesSection.tsx`, `src/routes/services.index.tsx`, `src/routes/services.$slug.tsx`, and `src/shared/layout/SiteHeader.tsx`.
+- Admin: `src/routes/admin.services.*` and `src/features/admin/components/ServiceForm.tsx`.
+- API/auth: `api/services/index.php`, `api/services/upload.php`, and `api/config/auth.php`.
+- Data: `api/migrations/006_services.sql` creates and seeds the `services` table.
 
-**Key Rule:**
-The homepage section is not the complete service catalog. It shows only the selected, published, priority-ordered services for the homepage. The full collection remains separate and should live on a dedicated Services page when that feature is added.
+**Key Rule:** Only published records are returned to public requests. Admin and manager roles are required for management. Homepage placement requires both a published service and `show_on_home`; lower `sort_order` values appear first.
 
-**Outcome:**
-Visitors see a polished six-card homepage services section with deep navy branding, restrained imagery, and clear service navigation. The homepage highlights selected services, while the future dedicated Services page will display the larger catalog of offerings.
+**Outcome:** Staff changes are saved to the Services table and public routes display the fetched service content, subject to the current mock fallback behavior.
 
 ---
+
+## Example: Courses and Training CMS (implemented)
+
+**FEATURE VISUAL BRIEF**
+
+**Feature Name:** Courses CMS and training catalogue
+
+**Purpose:** Let admins and managers maintain course pages and decide which published courses appear in the homepage training section.
+
+**User Interaction:** Admins and managers can create or edit courses, upload an image, save drafts, and publish directly. They can set category, delivery format, duration, homepage visibility, and display order. There is no review or scheduling flow.
+
+**Working Flow:**
+1. `/admin/courses` loads all courses for an authorized admin or manager.
+2. The editor saves course details and image data through the Courses API.
+3. A draft stays out of public pages; publishing makes it available to visitors.
+4. Public `/training` and `/training/:slug` routes display published courses.
+5. The homepage carousel displays only published courses selected for homepage placement, ordered by `sort_order`.
+
+**Technology Mapping:** `src/features/admin/components/CourseForm.tsx`, `src/routes/admin.courses.*`, `src/features/public/courses.ts`, `api/courses/`, `api/migrations/007_courses.sql`, and `src/features/home/Training.tsx`.
+
+**Key Rule:** Admin and manager roles can manage courses. Courses publish directly and have no review or scheduling workflow. The repository migration does not prove that the production database has been updated.
+
+**Outcome:** The same published course information is used by the homepage, training catalogue, course detail pages, and navigation.

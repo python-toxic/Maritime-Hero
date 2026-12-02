@@ -1,0 +1,18 @@
+CREATE TABLE courses (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(190) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  short_description TEXT NOT NULL,
+  content MEDIUMTEXT NOT NULL,
+  image_url VARCHAR(2048) NOT NULL DEFAULT '',
+  image_alt VARCHAR(500) NOT NULL DEFAULT '',
+  course_group VARCHAR(190) NOT NULL DEFAULT 'General',
+  delivery_format VARCHAR(190) NOT NULL DEFAULT '',
+  duration VARCHAR(190) NOT NULL DEFAULT '',
+  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  show_on_home TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX courses_public_order (status, sort_order, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
